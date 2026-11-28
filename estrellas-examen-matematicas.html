@@ -302,6 +302,19 @@ const Kit = (() => {
       abrir() { ClaveFamilias.pedir(() => window.open(location.pathname + location.search + "#profe", "_blank")); },
     },
     conClave(fn) { ClaveFamilias.pedir(fn); },
+    cuantasPistas(n) { return Math.min(3, Math.max(1, Math.round(n / 4))); },
+    pista(id, fn, n) {
+      const max = api.cuantasPistas(n);
+      let usadas = [];
+      try { usadas = JSON.parse(localStorage.getItem(clave + ":pistas") || "[]"); } catch (e) {  }
+      if (usadas.indexOf(String(id)) >= 0) return api.casi("Aquí ya usaste tu pista. ¡Prueba tú!");
+      if (usadas.length >= max) return api.casi("Ya has usado tus " + max + " pistas. ¡Tú puedes!");
+      usadas.push(String(id));
+      try { localStorage.setItem(clave + ":pistas", JSON.stringify(usadas)); } catch (e) {  }
+      fn();
+      avisar("Pista " + usadas.length + " de " + max, "k-casi");
+    },
+    pistasNuevas() { try { localStorage.removeItem(clave + ":pistas"); } catch (e) {  } },
     pantallaCompleta() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
   };
 
@@ -398,7 +411,7 @@ const envio = Kit.enviarProfe({
       r.length ? "Para revisar: ejercicios " + r.join(", ") + "." : "¡Todos con estrella!", "", "¡Un saludo!"].join("\n");
   },
 });
-$("#inicio").addEventListener("click", e => { const b = e.target.closest(".k-version"); if (b) Kit.conClave(() => empezar(b.dataset.v)); });
+$("#inicio").addEventListener("click", e => { const b = e.target.closest(".k-version"); if (b) empezar(b.dataset.v); });
 $("#opciones").addEventListener("click", e => { const b = e.target.closest(".k-opcion"); if (b) elegir(+b.dataset.k); });
 $("#comprobar").addEventListener("click", comprobar);
 $("#enviar").addEventListener("click", () => envio.abrir());
