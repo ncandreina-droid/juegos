@@ -178,52 +178,6 @@ h1 { font-size: clamp(22px, 4.6vh, 56px); }
 <div class="foot"><span style="background:#ff5d73"></span><span style="background:#3a86ff"></span><span style="background:#ffb703"></span><span style="background:#06c79a"></span><span style="background:#8f4cf0"></span></div>
 </section>
 <script type="application/json" id="words">[{"n": 5, "c": "#8f4cf0", "t": "#ece2fd", "d": "V", "w": "PARACAIDAS", "cells": [[2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [9, 11], [10, 11], [11, 11]]}, {"n": 10, "c": "#8f4cf0", "t": "#ece2fd", "d": "H", "w": "TELEVISION", "cells": [[8, 4], [8, 5], [8, 6], [8, 7], [8, 8], [8, 9], [8, 10], [8, 11], [8, 12], [8, 13]]}, {"n": 3, "c": "#ffb703", "t": "#fff1cc", "d": "V", "w": "TERMOMETRO", "cells": [[2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5], [11, 5]]}, {"n": 2, "c": "#3a86ff", "t": "#e1ecff", "d": "V", "w": "TELESCOPIO", "cells": [[0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 9]]}, {"n": 7, "c": "#3a86ff", "t": "#e1ecff", "d": "V", "w": "ORDENADOR", "cells": [[4, 13], [5, 13], [6, 13], [7, 13], [8, 13], [9, 13], [10, 13], [11, 13], [12, 13]]}, {"n": 11, "c": "#ff5d73", "t": "#ffe3e7", "d": "H", "w": "SUBMARINO", "cells": [[10, 0], [10, 1], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8]]}, {"n": 6, "c": "#ff5d73", "t": "#ffe3e7", "d": "H", "w": "SATELITE", "cells": [[3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [3, 9]]}, {"n": 8, "c": "#ffb703", "t": "#fff1cc", "d": "V", "w": "INTERNET", "cells": [[5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [11, 7], [12, 7]]}, {"n": 1, "c": "#ff5d73", "t": "#ffe3e7", "d": "H", "w": "COHETE", "cells": [[0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10]]}, {"n": 9, "c": "#06c79a", "t": "#d6f7ee", "d": "V", "w": "ROBOT", "cells": [[8, 2], [9, 2], [10, 2], [11, 2], [12, 2]]}, {"n": 4, "c": "#06c79a", "t": "#d6f7ee", "d": "H", "w": "LUPA", "cells": [[2, 9], [2, 10], [2, 11], [2, 12]]}]</script>
-<script id="clave-familias">var ClaveFamilias = (function () {
-  var HASH = "6e63e187b24540db3a4df7451f85581ec3ea9a3fa72a4200b77890e9eff06a33";
-  var local = location.protocol === "file:";
-  var marca = "clave-familias";
-  function ok() { try { return sessionStorage.getItem(marca) === HASH; } catch (e) { return false; } }
-  function huella(t) {
-    if (!window.crypto || !crypto.subtle) return Promise.resolve("");
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.trim().toLowerCase().replace(/\s+/g, "")))
-      .then(function (b) { return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, "0"); }).join(""); });
-  }
-  function pedir(fn, si_no) {
-    if (local || ok()) { fn(); return; }
-    var fondo = document.createElement("div");
-    fondo.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(42,31,45,.45);padding:1rem";
-    fondo.innerHTML = '<form role="dialog" aria-modal="true" aria-label="Código de las familias" style="display:grid;gap:.8rem;border:3px solid #2a1f2d;border-radius:18px;padding:1.5rem;max-width:22rem;width:100%;box-sizing:border-box;font:20px/1.4 ui-rounded,\'Avenir Next\',system-ui,sans-serif;color:#2a1f2d;background:#fffdf8">' +
-      '<strong style="font-size:1.2em">🔒 Esto es para hacerlo con un adulto</strong>' +
-      '<label>Escribe el código de las familias<input type="password" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:.4rem;font:inherit;padding:.5rem .7rem;border:2px solid #2a1f2d;border-radius:10px"></label>' +
-      '<span class="cf-msg" aria-live="polite" style="min-height:1.4em;color:#9b2f66"></span>' +
-      '<span style="display:flex;justify-content:flex-end">' +
-      '<button class="cf-no" type="button" style="font:inherit;padding:.5rem 1rem;margin-right:.6rem;border-radius:10px;border:2px solid #2a1f2d;background:#fff;color:#2a1f2d">Cancelar</button>' +
-      '<button type="submit" style="font:inherit;padding:.5rem 1rem;border-radius:10px;border:2px solid #2a1f2d;background:#2a1f2d;color:#fff">Entrar</button></span></form>';
-    var form = fondo.querySelector("form");
-    var input =  (fondo.querySelector("input"));
-    var msg =  (fondo.querySelector(".cf-msg"));
-    function cerrar(si) {
-      document.removeEventListener("keydown", esc, true);
-      if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
-      if (si) fn(); else if (si_no) si_no();
-    }
-    function esc(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(false); } else e.stopPropagation(); }
-    fondo.querySelector(".cf-no").addEventListener("click", function () { cerrar(false); });
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      huella(input.value).then(function (h) {
-        if (h === HASH) {
-          try { sessionStorage.setItem(marca, HASH); } catch (_) {  }
-          cerrar(true);
-        } else { msg.textContent = "Ese no es. Pídeselo a un adulto de casa."; input.select(); }
-      });
-    });
-    document.addEventListener("keydown", esc, true);
-    document.body.appendChild(fondo); input.focus();
-  }
-  return { pedir: pedir, abierta: function () { return local || ok(); } };
-})();
-</script>
 <script>
 const WORDS = JSON.parse(document.getElementById('words').textContent);
 const cellAt = {};
@@ -434,7 +388,7 @@ document.querySelectorAll('.teclado button').forEach(b => b.addEventListener('cl
   press(b.dataset.k, false);
 }));
 
-document.querySelector('.check').addEventListener('click', () => ClaveFamilias.pedir(() => {
+document.querySelector('.check').addEventListener('click', () => {
   sel = null; show();
   let ok = 0, casi = 0;
   Object.keys(letters).forEach(key => {
@@ -446,11 +400,24 @@ document.querySelector('.check').addEventListener('click', () => ClaveFamilias.p
   else if (casi) say(`¡${ok} letras bien! Mira otra vez las casillas con marco rojo.`);
   else if (ok === Object.keys(SOL).length) say('¡Todo perfecto! 🎉', true);
   else say(`¡${ok} letras bien! Sigue así.`);
-}));
-document.querySelector('.hint').addEventListener('click', () => {
+});
+const PISTAS = Math.min(3, Math.max(1, Math.round(WORDS.length / 4)));
+let helped = [];
+try { helped = JSON.parse(localStorage.getItem(STORE + ':pistas') || '[]'); } catch (e) {}
+const hintBtn = document.querySelector('.hint');
+function showHints() {
+  const left = PISTAS - helped.length;
+  hintBtn.textContent = '💡 Una letra (' + (left === 1 ? 'queda 1' : 'quedan ' + left) + ')';
+  hintBtn.setAttribute('aria-disabled', left ? 'false' : 'true');
+  try { localStorage.setItem(STORE + ':pistas', JSON.stringify(helped)); } catch (e) {}
+}
+hintBtn.addEventListener('click', () => {
   if (!sel) { say('Primero elige una casilla o una pista.'); return; }
-  const at = sel;
-  ClaveFamilias.pedir(() => { sel = at; giveLetter(); });
+  if (letters[curKey()] === SOL[curKey()]) { say('Esa letra ya está bien. Elige otra casilla.'); return; }
+  if (helped.length >= PISTAS) { say('Ya has usado tus ' + PISTAS + ' pistas. ¡Tú puedes con el resto!'); return; }
+  if (helped.indexOf(sel.w) >= 0) { say('En esta palabra ya usaste tu pista. Prueba con otra palabra.'); return; }
+  helped.push(sel.w); showHints(); giveLetter();
+  say('Pista ' + helped.length + ' de ' + PISTAS + '. ¡Sigue tú!');
 });
 function giveLetter() {
   const key = curKey();
@@ -470,10 +437,12 @@ wipe.addEventListener('click', () => {
   Object.keys(letters).forEach(key => delete letters[key]);
   Object.keys(SOL).forEach(key => { paint(key); cellAt[key].classList.remove('given'); });
   gridEl.classList.remove('win'); save(); doneBefore = new Set(); progress(true);
+  helped = []; showHints();
   sel = null; show(); say('Haz clic en una casilla o en una pista y escribe.');
 });
 
 Object.keys(letters).forEach(key => { if (SOL[key]) paint(key); else delete letters[key]; });
 progress(true);
+showHints();
 </script>
 </body></html>
