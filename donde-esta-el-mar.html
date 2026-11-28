@@ -126,7 +126,8 @@ body.k-profe .k-herramientas { top: 46px; }
 #profeZona ellipse { stroke: var(--acento); }
 #hallados circle { fill: var(--bien); stroke: var(--superficie); stroke-width: 3; }
 #hallados text { font-size: var(--t-peque); font-weight: 700; fill: var(--texto); paint-order: stroke; stroke: var(--superficie); stroke-width: 6; }
-.niveles { display: flex; gap: 10px; }
+.k-pie { flex-wrap: wrap; }
+.niveles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .niveles .k-btn[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); }
 #profe { position: fixed; top: 150px; right: 30px; width: min(420px, 40vw); font-size: var(--t-peque); padding: 10px 22px; }
 #profe p { margin: 4px 0; }
@@ -318,6 +319,19 @@ const Kit = (() => {
       abrir() { ClaveFamilias.pedir(() => window.open(location.pathname + location.search + "#profe", "_blank")); },
     },
     conClave(fn) { ClaveFamilias.pedir(fn); },
+    cuantasPistas(n) { return Math.min(3, Math.max(1, Math.round(n / 4))); },
+    pista(id, fn, n) {
+      const max = api.cuantasPistas(n);
+      let usadas = [];
+      try { usadas = JSON.parse(localStorage.getItem(clave + ":pistas") || "[]"); } catch (e) {  }
+      if (usadas.indexOf(String(id)) >= 0) return api.casi("Aquí ya usaste tu pista. ¡Prueba tú!");
+      if (usadas.length >= max) return api.casi("Ya has usado tus " + max + " pistas. ¡Tú puedes!");
+      usadas.push(String(id));
+      try { localStorage.setItem(clave + ":pistas", JSON.stringify(usadas)); } catch (e) {  }
+      fn();
+      avisar("Pista " + usadas.length + " de " + max, "k-casi");
+    },
+    pistasNuevas() { try { localStorage.removeItem(clave + ":pistas"); } catch (e) {  } },
     pantallaCompleta() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
   };
 
@@ -400,8 +414,27 @@ function pintar() {
   $("#solucion").textContent = m.nombre;
   $("#nota").textContent = NOTAS[m.nombre] || "";
 }
+const CERCA = { 1: 90, 2: 40, 3: 40 };
+function distancia(m, p) {
+  return Math.min.apply(null, m.zonas.map(([cx, cy, rx, ry]) => {
+    const k = Math.sqrt(((p.x - cx) / rx) ** 2 + ((p.y - cy) / ry) ** 2);
+    return k <= 1 ? 0 : Math.hypot(p.x - cx, p.y - cy) * (1 - 1 / k);
+  }));
+}
+function enTierra(x, y) {
+  const q = $("#mapa").createSVGPoint();
+  q.x = x; q.y = y;
+  return [].some.call(document.querySelectorAll("#mapa .tierra"), t => t.isPointInFill(q));
+}
+function tierraAdentro(p) {
+  return [[0, 0], [24, 0], [-24, 0], [0, 24], [0, -24]].every(([a, b]) => enTierra(p.x + a, p.y + b));
+}
 function dentro(m, p) {
-  return m.zonas.some(([cx, cy, rx, ry]) => ((p.x - cx) / rx) ** 2 + ((p.y - cy) / ry) ** 2 <= 1);
+  if (tierraAdentro(p)) return false;
+  const d = distancia(m, p);
+  if (d === 0) return true;
+  if (d > CERCA[m.n]) return false;
+  return MARES.filter(o => o.n === m.n && o !== m).every(o => distancia(o, p) >= d);
 }
 function marcar(m, p) {
   const g = document.createElementNS(SVG, "g");
@@ -431,7 +464,7 @@ function siguiente() {
   if (i < lista.length - 1) ir(i + 1);
   else Kit.bien("¡Los has encontrado todos!");
 }
-function pista() { Kit.conClave(() => { $("#pista").innerHTML = elipses(actual()); }); }
+function pista() { Kit.pista(i, () => { $("#pista").innerHTML = elipses(actual()); }, lista.length); }
 
 $("#mapa").addEventListener("click", e => {
   const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform($("#mapa").getScreenCTM().inverse());
