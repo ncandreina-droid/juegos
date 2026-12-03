@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="es" data-tema="invierno"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="asignatura" content="Inglés">
+<title>What&#x27;s missing? · Navidad y el cole</title>
+<style id="kit">
+
+:root, [data-tema="clasico"] {
+  --h: 330; --h2: 280;
+  --fondo: oklch(0.975 0.012 var(--h));
+  --superficie: oklch(0.995 0.004 var(--h));
+  --texto: oklch(0.25 0.03 var(--h2));
+  --texto-suave: oklch(0.43 0.03 var(--h2));
+  --acento: oklch(0.47 0.15 var(--h));
+  --acento-texto: oklch(0.995 0.004 var(--h));
+  --bien: oklch(0.50 0.12 150);
+  --casi: oklch(0.55 0.13 70);
+  --borde: oklch(0.86 0.02 var(--h));
+  --motivo: "✿";
+}
+[data-tema="oceano"]   { --h: 220; --h2: 240; --motivo: "≈"; }
+[data-tema="selva"]    { --h: 145; --h2: 160; --motivo: "❦"; }
+[data-tema="espacio"]  { --h: 285; --h2: 270; --motivo: "✦"; }
+[data-tema="otono"]    { --h: 45;  --h2: 30;  --motivo: "❧"; }
+[data-tema="invierno"] { --h: 235; --h2: 250; --motivo: "❄"; }
+[data-tema="primavera"]{ --h: 350; --h2: 330; --motivo: "❀"; }
+[data-tema="selva"] { --bien: oklch(0.50 0.12 200); }
+
+:root {
+  --t-base: 28px; --t-peque: 22px; --t-titulo: 48px; --t-grande: 64px;
+  --radio: 18px; --sombra: 0 6px 0 var(--borde);
+  --sistema: ui-rounded, "SF Pro Rounded", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+  --margen: 40px; --margen-abajo: 88px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--fondo); color: var(--texto); font: 500 var(--t-base)/1.35 var(--sistema);
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+[data-letra="ligada"] { font-family: "Playwrite ES", cursive; font-weight: 400; }
+:focus-visible { outline: 4px solid var(--acento); outline-offset: 4px; border-radius: 10px; }
+
+.k-escena { height: 100vh; display: grid; grid-template-rows: auto 1fr auto; gap: 16px;
+  padding: 84px var(--margen) var(--margen-abajo); position: relative; }
+.k-escena::before, .k-escena::after { content: var(--motivo); position: absolute; font-size: 56px; color: var(--borde);
+  pointer-events: none; }
+.k-escena::before { bottom: 18px; left: 22px; transform: rotate(-14deg); } .k-escena::after { bottom: 18px; right: 22px; transform: rotate(18deg); }
+.k-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.k-titulo { font-size: var(--t-titulo); line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+.k-consigna { font-size: var(--t-base); color: var(--texto-suave); margin: 6px 0 0; }
+.k-centro { display: grid; place-items: center; min-height: 0; }
+.k-pie { display: flex; justify-content: center; gap: 16px; align-items: center; }
+
+.k-btn { min-height: 64px; min-width: 64px; padding: 0 26px; border-radius: 999px; border: 3px solid var(--texto);
+  background: var(--superficie); color: var(--texto); font: 700 var(--t-peque)/1 var(--sistema); cursor: pointer;
+  box-shadow: 0 4px 0 var(--texto); transition: transform .12s, box-shadow .12s; }
+.k-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--texto); }
+.k-btn.k-principal { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); box-shadow: 0 4px 0 var(--texto); }
+.k-btn.k-pequeno { min-height: 48px; font-size: 18px; padding: 0 16px; }
+.k-tarjeta { background: var(--superficie); border: 3px solid var(--borde); border-radius: var(--radio);
+  padding: 18px 22px; box-shadow: var(--sombra); }
+.k-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; width: min(100%, 1000px); }
+.k-opcion { min-height: 96px; font-size: var(--t-base); text-align: center; border: 3px solid var(--texto);
+  border-radius: var(--radio); background: var(--superficie); color: var(--texto); cursor: pointer; padding: 14px;
+  box-shadow: 0 5px 0 var(--texto); transition: transform .12s; position: relative; font-family: inherit; font-weight: 600; }
+.k-opcion .k-num { position: absolute; top: 8px; left: 12px; font-size: 16px; color: var(--texto-suave); }
+.k-opcion[aria-pressed="true"], .k-sel { outline: 5px solid var(--acento); outline-offset: 3px; }
+.k-opcion.k-ok { border-color: var(--bien); box-shadow: 0 5px 0 var(--bien); }
+.k-opcion.k-otra { border-style: dashed; border-color: var(--casi); box-shadow: none; }
+
+.k-aviso { position: fixed; left: 50%; top: 20px; transform: translate(-50%, -16px); opacity: 0; z-index: 8; pointer-events: none;
+  padding: 14px 26px; border-radius: 999px; font: 700 var(--t-base)/1 var(--sistema); background: var(--superficie);
+  border: 3px solid currentColor; transition: opacity .2s, transform .2s; }
+.k-aviso.k-ver { opacity: 1; transform: translate(-50%, 0); }
+.k-aviso.k-bien { color: var(--bien); } .k-aviso.k-casi { color: var(--casi); }
+.k-envio { position: fixed; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 880px; max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 12px 48px var(--borde); }
+.k-envio[hidden] { display: none; }
+.k-envio h2 { margin: 0; font-size: var(--t-base); }
+.k-envio label { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.k-envio input { font: inherit; min-height: 64px; padding: 0 18px; border: 3px solid var(--texto); border-radius: var(--radio); background: var(--superficie); color: var(--texto); width: 12em; max-width: 100%; }
+.k-envio textarea { font: inherit; font-size: var(--t-peque); padding: 12px; border: 3px solid var(--borde); border-radius: var(--radio); background: var(--fondo); color: var(--texto); resize: none; }
+.k-envio-botones { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.k-envio small { font-size: var(--t-peque); color: var(--texto-suave); }
+.k-progreso { display: flex; gap: 10px; }
+.k-progreso i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--texto-suave); }
+.k-progreso i.k-hecho { background: var(--bien); border-color: var(--bien); }
+.k-progreso i.k-ahora { border-color: var(--acento); background: var(--acento); }
+.k-confeti { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; overflow: hidden; }
+.k-confeti span { position: absolute; top: -40px; font-size: 34px; animation: k-cae 1.4s ease-in forwards; }
+@keyframes k-cae { to { transform: translateY(110vh) rotate(260deg); } }
+
+[data-profe] { display: none !important; }
+body.k-profe [data-profe] { display: revert !important; }
+body.k-profe { overflow: auto; }
+body.k-profe::before { content: "Vista profe · los niños no ven esto"; position: fixed; top: 0; left: 0; right: 0; z-index: 9;
+  background: var(--texto); color: var(--fondo); font: 700 16px/1 var(--sistema); padding: 8px 14px; text-align: center; }
+.k-solucion { color: var(--bien); font-weight: 700; }
+body.k-profe .k-herramientas { top: 46px; }
+
+.k-herramientas { position: fixed; top: 14px; right: 16px; display: flex; gap: 8px; z-index: 5; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 760px) { :root { --t-base: 22px; --t-titulo: 34px; --margen: 16px; --margen-abajo: 24px; } body { overflow: auto; } .k-escena { height: auto; min-height: 100vh; } }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { overflow: visible; background: #fff; }
+  .k-escena { height: auto; padding: 0; } .k-escena::before, .k-escena::after { display: none; }
+  .k-herramientas, .k-pie, .k-aviso, .k-envio, [data-profe] { display: none !important; }
+  .k-imprimir-nombre { display: flex !important; gap: 12mm; font-size: 12pt; margin-bottom: 6mm; }
+  .k-imprimir-nombre span { flex: 1; border-bottom: .4mm solid #000; }
+}
+.k-imprimir-nombre { display: none; }
+</style>
+<style id="pagina">
+#tablero { display: grid; grid-template-columns: repeat(4, 190px); gap: 20px; justify-content: center; }
+#tablero .k-opcion { height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; }
+#tablero .dib { font-size: 92px; line-height: 1; }
+#tablero svg { width: 110px; height: 110px; }
+#tablero .falta { font-size: 92px; color: var(--texto-suave); border-style: dashed; }
+#tablero .k-ok .dib, #tablero .k-ok svg { transform: scale(1.08); }
+#ojos { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; padding: 30px 60px; font-size: var(--t-grande); font-weight: 800; }
+#ojos p { margin: 0; } #ojos small { font-size: var(--t-base); font-weight: 500; color: var(--texto-suave); }
+#nivel .k-btn[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+#profe { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); font-size: var(--t-peque); padding: 8px 22px; }
+#profe p { margin: 0; }
+.k-centro { position: relative; }
+@media (orientation: portrait) {
+  #tablero { grid-template-columns: repeat(2, 170px); }
+  #tablero .k-opcion { height: 150px; }
+}
+</style></head>
+<body>
+<div class="k-imprimir-nombre"><span>Nombre</span><span>Fecha</span></div>
+<main class="k-escena">
+  <header class="k-cabecera">
+    <div><h1 class="k-titulo">What's missing? 🙈</h1><p class="k-consigna" id="consigna">Mira los dibujos. Toca uno para oír cómo se dice.</p></div>
+    <div class="k-progreso" id="nivel" role="group" aria-label="Cuántos dibujos">
+      <button class="k-btn k-pequeno" type="button" data-n="4">4</button>
+      <button class="k-btn k-pequeno" type="button" data-n="6">6</button>
+      <button class="k-btn k-pequeno" type="button" data-n="8">8</button>
+    </div>
+  </header>
+  <section class="k-centro">
+    <div id="tablero" role="group" aria-label="Dibujos"></div>
+    <div id="ojos" class="k-tarjeta" hidden><p>🙈 Close your eyes!</p><small>Cerrad los ojos…</small></div>
+  </section>
+  <footer class="k-pie">
+    <button class="k-btn k-principal" type="button" id="cerrar">🙈 Close your eyes!</button>
+    <button class="k-btn k-principal" type="button" id="abrir" hidden>👀 Open your eyes!</button>
+    <button class="k-btn" type="button" id="mostrar" hidden>✅ Show me!</button>
+    <button class="k-btn" type="button" id="reiniciar">↺ Empezar de nuevo</button>
+  </footer>
+  <aside class="k-tarjeta" data-profe id="profe"><p>Falta: <span class="k-solucion" id="solucion">—</span></p></aside>
+</main>
+<script id="clave-familias">var ClaveFamilias = (function () {
+  var HASH = "6e63e187b24540db3a4df7451f85581ec3ea9a3fa72a4200b77890e9eff06a33";
+  var local = location.protocol === "file:";
+  var marca = "clave-familias";
+  function ok() { try { return sessionStorage.getItem(marca) === HASH; } catch (e) { return false; } }
+  function huella(t) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve("");
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.trim().toLowerCase().replace(/\s+/g, "")))
+      .then(function (b) { return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, "0"); }).join(""); });
+  }
+  function pedir(fn, si_no) {
+    if (local || ok()) { fn(); return; }
+    var fondo = document.createElement("div");
+    fondo.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(42,31,45,.45);padding:1rem";
+    fondo.innerHTML = '<form role="dialog" aria-modal="true" aria-label="Código de las familias" style="display:grid;gap:.8rem;border:3px solid #2a1f2d;border-radius:18px;padding:1.5rem;max-width:22rem;width:100%;box-sizing:border-box;font:20px/1.4 ui-rounded,\'Avenir Next\',system-ui,sans-serif;color:#2a1f2d;background:#fffdf8">' +
+      '<strong style="font-size:1.2em">🔒 Esto es para hacerlo con un adulto</strong>' +
+      '<label>Escribe el código de las familias<input type="password" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:.4rem;font:inherit;padding:.5rem .7rem;border:2px solid #2a1f2d;border-radius:10px"></label>' +
+      '<span class="cf-msg" aria-live="polite" style="min-height:1.4em;color:#9b2f66"></span>' +
+      '<span style="display:flex;justify-content:flex-end">' +
+      '<button class="cf-no" type="button" style="font:inherit;padding:.5rem 1rem;margin-right:.6rem;border-radius:10px;border:2px solid #2a1f2d;background:#fff;color:#2a1f2d">Cancelar</button>' +
+      '<button type="submit" style="font:inherit;padding:.5rem 1rem;border-radius:10px;border:2px solid #2a1f2d;background:#2a1f2d;color:#fff">Entrar</button></span></form>';
+    var form = fondo.querySelector("form");
+    var input =  (fondo.querySelector("input"));
+    var msg =  (fondo.querySelector(".cf-msg"));
+    function cerrar(si) {
+      document.removeEventListener("keydown", esc, true);
+      if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
+      if (si) fn(); else if (si_no) si_no();
+    }
+    function esc(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(false); } else e.stopPropagation(); }
+    fondo.querySelector(".cf-no").addEventListener("click", function () { cerrar(false); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      huella(input.value).then(function (h) {
+        if (h === HASH) {
+          try { sessionStorage.setItem(marca, HASH); } catch (_) {  }
+          cerrar(true);
+        } else { msg.textContent = "Ese no es. Pídeselo a un adulto de casa."; input.select(); }
+      });
+    });
+    document.addEventListener("keydown", esc, true);
+    document.body.appendChild(fondo); input.focus();
+  }
+  return { pedir: pedir, abierta: function () { return local || ok(); } };
+})();
+</script>
+<script id="kit">"use strict";
+const Kit = (() => {
+  const esProfe = location.hash === "#profe";
+  const clave = "kit:" + location.pathname;
+  let sonido = false, ctx =  (null), aviso =  (null);
+  const teclas =  ({});
+
+  function nota(f, t) {
+    if (!sonido) return;
+    ctx = ctx || new AudioContext();
+    const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + t;
+    o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3); o.start(t0); o.stop(t0 + 0.32);
+  }
+  function avisar(texto, tipo) {
+    if (!aviso) { aviso = document.createElement("div"); aviso.className = "k-aviso"; aviso.setAttribute("role", "status"); document.body.append(aviso); }
+    aviso.className = "k-aviso " + tipo; aviso.textContent = texto;
+    requestAnimationFrame(() => aviso && aviso.classList.add("k-ver"));
+    clearTimeout( (avisar).t);
+     (avisar).t = setTimeout(() => aviso && aviso.classList.remove("k-ver"), 1800);
+  }
+  function celebrar() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = document.createElement("div"); c.className = "k-confeti";
+    const m = getComputedStyle(document.documentElement).getPropertyValue("--motivo").replace(/"/g, "").trim() || "✿";
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement("span"); s.textContent = i % 3 ? m : "⭐";
+      s.style.left = (5 + Math.random() * 90) + "vw"; s.style.animationDelay = (Math.random() * 0.3) + "s";
+      c.append(s);
+    }
+    document.body.append(c); setTimeout(() => c.remove(), 1600);
+  }
+
+  const api = {
+    esProfe,
+    barajar(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; },
+    mazo(cartas, igual = c => JSON.stringify(c)) {
+      let monton =  ([]), ultima = "";
+      const sacar = () => {
+        if (!monton.length) monton = api.barajar(cartas);
+        let k = monton.findIndex(c => igual(c) !== ultima);
+        if (k < 0) { monton = api.barajar(cartas); k = Math.max(0, monton.findIndex(c => igual(c) !== ultima)); }
+        const c = monton.splice(k, 1)[0]; ultima = igual(c); return c;
+      };
+      return { sacar, reiniciar() { monton = []; ultima = ""; } };
+    },
+    enviarProfe(o) {
+      const d = document.createElement("div"); d.className = "k-tarjeta k-envio"; d.hidden = true;
+      d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Enviar a la profe");
+      d.innerHTML = '<h2>📩 Enviar a la profe</h2><label>Tu nombre <input type="text" autocomplete="off" maxlength="30"></label>' +
+        '<textarea readonly rows="6" aria-label="El mensaje para la profe"></textarea><div class="k-envio-botones">' +
+        '<button class="k-btn k-principal" type="button" data-k="correo">📧 Abrir el correo</button>' +
+        '<button class="k-btn" type="button" data-k="copiar">📋 Copiar el mensaje</button>' +
+        '<button class="k-btn" type="button" data-k="cerrar">Volver al juego</button></div>' +
+        "<small>Si no se abre el correo, pulsa «Copiar el mensaje» y pégalo en Telegram o en un correo a " + o.correo + ".</small>";
+      const nombre =  (d.querySelector("input")), caja =  (d.querySelector("textarea"));
+      const n = () => nombre.value.trim(), poner = () => { caja.value = o.texto(n() || "(escribe tu nombre)"); };
+      const conNombre = () => { if (n()) return true; api.casi("Escribe tu nombre"); nombre.focus(); return false; };
+      function copiar() {
+        poner();
+        const hecho = () => api.bien("Mensaje copiado: pégalo en Telegram o en tu correo");
+        const viejo = () => {
+          caja.focus(); caja.select(); caja.setSelectionRange(0, caja.value.length);
+          try { if (document.execCommand("copy")) { hecho(); return; } } catch (e) {  }
+          api.casi("Mantén el dedo sobre el mensaje y elige «Copiar»");
+        };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(caja.value).then(hecho, viejo); else viejo();
+      }
+      nombre.addEventListener("input", poner);
+      d.addEventListener("click", e => {
+        const b =  (e.target).closest("button"); if (!b) return;
+        if (b.dataset.k === "cerrar") d.hidden = true;
+        else if (!conNombre()) return;
+        else if (b.dataset.k === "copiar") copiar();
+        else location.href = "mailto:" + o.correo + "?subject=" + encodeURIComponent(o.asunto(n())) + "&body=" + encodeURIComponent(o.texto(n()));
+      });
+      document.body.append(d);
+      return { abrir() { d.hidden = false; poner(); if (!n()) nombre.focus(); }, cerrar() { d.hidden = true; } };
+    },
+    bien(msg = "¡Muy bien!") { avisar("✓ " + msg, "k-bien"); nota(784, 0); nota(1046.5, 0.09); celebrar(); },
+    casi(msg = "¡Casi! Prueba otra vez") { avisar("↻ " + msg, "k-casi"); nota(523.25, 0); },
+    teclas(mapa) { Object.assign(teclas, mapa); },
+    tocar(piezas, destinos, soltar) {
+      let elegida =  (null);
+      document.addEventListener("click", e => {
+        const t =  (e.target);
+        const p = t.closest(piezas), d = t.closest(destinos);
+        if (p) { if (elegida) elegida.classList.remove("k-sel"); elegida = p; p.classList.add("k-sel"); return; }
+        if (d && elegida) { elegida.classList.remove("k-sel"); soltar(elegida, d); elegida = null; }
+      });
+    },
+    profe: {
+      publicar(estado) { try { localStorage.setItem(clave, JSON.stringify({ estado, t: Date.now() })); } catch (e) {  } },
+      escuchar(fn) {
+        addEventListener("storage", e => { if (e.key === clave && e.newValue) fn(JSON.parse(e.newValue).estado); });
+        if (location.hash === "#profe") try { const v = localStorage.getItem(clave); if (v) fn(JSON.parse(v).estado); } catch (e) {  }
+      },
+      abrir() { ClaveFamilias.pedir(() => window.open(location.pathname + location.search + "#profe", "_blank")); },
+    },
+    conClave(fn) { ClaveFamilias.pedir(fn); },
+    cuantasPistas(n) { return Math.min(3, Math.max(1, Math.round(n / 4))); },
+    pista(id, fn, n) {
+      const max = api.cuantasPistas(n);
+      let usadas = [];
+      try { usadas = JSON.parse(localStorage.getItem(clave + ":pistas") || "[]"); } catch (e) {  }
+      if (usadas.indexOf(String(id)) >= 0) return api.casi("Aquí ya usaste tu pista. ¡Prueba tú!");
+      if (usadas.length >= max) return api.casi("Ya has usado tus " + max + " pistas. ¡Tú puedes!");
+      usadas.push(String(id));
+      try { localStorage.setItem(clave + ":pistas", JSON.stringify(usadas)); } catch (e) {  }
+      fn();
+      avisar("Pista " + usadas.length + " de " + max, "k-casi");
+    },
+    pistasNuevas() { try { localStorage.removeItem(clave + ":pistas"); } catch (e) {  } },
+    pantallaCompleta() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); },
+  };
+
+  function herramientas() {
+    const h = document.createElement("div"); h.className = "k-herramientas";
+    h.innerHTML = '<button class="k-btn k-pequeno" type="button" data-k="sonido" aria-pressed="false">🔈 Sonido</button>' +
+      '<button class="k-btn k-pequeno" type="button" data-k="completa">⛶ Pantalla completa</button>' +
+      (esProfe ? "" : '<button class="k-btn k-pequeno" type="button" data-k="profe" title="Abre la vista profe en otra pestaña (P)">👩‍🏫</button>');
+    h.addEventListener("click", e => {
+      const b =  (e.target).closest("button"); if (!b) return;
+      if (b.dataset.k === "sonido") { sonido = !sonido; b.setAttribute("aria-pressed", String(sonido)); b.textContent = sonido ? "🔊 Sonido" : "🔈 Sonido"; if (sonido) nota(880, 0); }
+      if (b.dataset.k === "completa") api.pantallaCompleta();
+      if (b.dataset.k === "profe") api.profe.abrir();
+    });
+    document.body.append(h);
+  }
+
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t =  (e.target);
+    if (t.matches("input, textarea, [contenteditable]")) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (teclas[k]) { e.preventDefault(); teclas[k](); return; }
+    if (k === "f") api.pantallaCompleta();
+    else if (k === "p" && !esProfe) api.profe.abrir();
+  });
+  addEventListener("DOMContentLoaded", () => {
+    herramientas();
+    if (!esProfe) return;
+    if (ClaveFamilias.abierta()) { document.body.classList.add("k-profe"); return; }
+    document.body.style.visibility = "hidden";
+    ClaveFamilias.pedir(() => { document.body.style.visibility = ""; document.body.classList.add("k-profe"); },
+      () => { location.replace(location.pathname + location.search); });
+  });
+  return api;
+})();
+</script>
+<script id="pagina">"use strict";
+
+const SVG = {
+  stocking: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 22 H66 V58 L70 62 Q80 72 70 86 Q62 96 46 90 L22 80 Q10 74 16 62 Q22 54 34 56Z" fill="#d62f2f" stroke="#2f2a4a" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="8" width="40" height="16" rx="5" fill="#fff" stroke="#2f2a4a" stroke-width="3"/><path d="M58 76 Q66 70 70 80" stroke="#fff" stroke-width="4" fill="none"/><circle cx="44" cy="40" r="4" fill="#ffd166"/><circle cx="54" cy="52" r="3" fill="#2fa36b"/></svg>',
+  robin: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 70 L8 88 L22 66Z" fill="#6b4a2b"/><ellipse cx="50" cy="62" rx="30" ry="24" fill="#8a5a33"/><circle cx="66" cy="38" r="18" fill="#8a5a33"/><path d="M52 44 Q70 40 74 56 Q72 78 52 80 Q40 70 52 44Z" fill="#e8552d"/><circle cx="71" cy="33" r="3.2" fill="#222"/><path d="M83 38 L95 41 L83 44Z" fill="#f2a33a"/><path d="M42 85 L40 96 M56 85 L58 96" stroke="#6b4a2b" stroke-width="3"/></svg>',
+  cracker: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 38 L6 26 L10 50 L6 74 L30 62Z" fill="#e8552d" stroke="#2f2a4a" stroke-width="3" stroke-linejoin="round"/><path d="M70 38 L94 26 L90 50 L94 74 L70 62Z" fill="#e8552d" stroke="#2f2a4a" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="34" width="44" height="32" rx="6" fill="#2fa36b" stroke="#2f2a4a" stroke-width="3"/><path d="M42 34 V66 M58 34 V66" stroke="#ffd166" stroke-width="5"/><circle cx="50" cy="50" r="4" fill="#ffd166"/></svg>',
+  hat: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 74 Q30 30 62 18 Q84 12 86 40 L78 44 Q74 30 64 32 Q50 40 74 74Z" fill="#d62f2f" stroke="#2f2a4a" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="70" width="70" height="16" rx="8" fill="#fff" stroke="#2f2a4a" stroke-width="3"/><circle cx="84" cy="46" r="9" fill="#fff" stroke="#2f2a4a" stroke-width="3"/></svg>'
+};
+const COSAS = [
+  { en: "snowman", di: "⛄" }, { en: "reindeer", di: "🦌" }, { en: "stocking", svg: "stocking" },
+  { en: "present", di: "🎁" }, { en: "candle", di: "🕯️" }, { en: "robin", svg: "robin" },
+  { en: "snowflake", di: "❄️" }, { en: "Christmas tree", di: "🎄" }, { en: "Santa hat", svg: "hat" },
+  { en: "star", di: "⭐" }, { en: "pencil", di: "✏️" }, { en: "pen", di: "🖊️" }, { en: "ruler", di: "📏" },
+  { en: "notebook", di: "📓" }, { en: "book", di: "📕" }, { en: "schoolbag", di: "🎒" }
+];
+const esProfe = location.hash === "#profe";
+const $ = s => document.querySelector(s);
+function dibujo(p) { return p.svg ? SVG[p.svg] : '<span class="dib" aria-hidden="true">' + p.di + "</span>"; }
+let voz = null;
+function buscarVoz() {
+  if (!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  voz = vs.find(v => v.lang === "en-GB" && v.localService) || vs.find(v => v.lang === "en-GB") ||
+        vs.find(v => v.lang && v.lang.indexOf("en") === 0) || null;
+}
+if ("speechSynthesis" in window) { buscarVoz(); speechSynthesis.onvoiceschanged = buscarVoz; }
+function decir(t) {
+  if (esProfe || !t || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  if (voz) u.voice = voz;
+  u.lang = voz ? voz.lang : "en-GB"; u.rate = 0.8;
+  speechSynthesis.speak(u);
+}
+
+let n = 6, cartas = [], falta = -1, fase = "mirar";
+const mazo = Kit.mazo(COSAS.map((_, k) => k));
+function nuevas() {
+  cartas = Kit.barajar(COSAS.map((_, k) => k)).slice(0, n);
+  falta = -1; fase = "mirar";
+}
+function pintar() {
+  $("#tablero").style.gridTemplateColumns = matchMedia("(orientation: portrait)").matches ? "" : "repeat(" + (n === 6 ? 3 : 4) + ", 190px)";
+  $("#tablero").innerHTML = cartas.map((k, i) => {
+    if (fase !== "mirar" && i === falta && fase !== "visto") return '<div class="k-opcion falta" aria-label="Falta uno">?</div>';
+    return '<button class="k-opcion' + (fase === "visto" && i === falta ? " k-ok" : "") + '" type="button" data-i="' + i + '" aria-label="' + COSAS[k].en + '">' + dibujo(COSAS[k]) + "</button>";
+  }).join("");
+  $("#ojos").hidden = fase !== "cerrados";
+  $("#tablero").style.visibility = fase === "cerrados" ? "hidden" : "visible";
+  $("#cerrar").hidden = !(fase === "mirar" || fase === "visto");
+  $("#cerrar").textContent = fase === "visto" ? "🙈 Again! Close your eyes" : "🙈 Close your eyes!";
+  $("#abrir").hidden = fase !== "cerrados";
+  $("#mostrar").hidden = fase !== "abiertos";
+  $("#consigna").textContent = fase === "abiertos" ? "What's missing? ¿Qué dibujo falta?" :
+    fase === "visto" ? "The " + COSAS[cartas[falta]].en + "!" : "Mira los dibujos. Toca uno para oír cómo se dice.";
+  document.querySelectorAll("#nivel .k-btn").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === n)));
+  $("#solucion").textContent = falta >= 0 ? COSAS[cartas[falta]].en : "—";
+}
+function publicar() { if (!esProfe) Kit.profe.publicar({ n: n, cartas: cartas, falta: falta, fase: fase }); }
+function cerrar() {
+  if (fase === "visto") { cartas = Kit.barajar(cartas); }
+  let k = mazo.sacar(), guard = 0;
+  while (cartas.indexOf(k) < 0 && guard++ < 40) k = mazo.sacar();
+  falta = cartas.indexOf(k); if (falta < 0) falta = Math.floor(Math.random() * cartas.length);
+  fase = "cerrados"; pintar(); publicar();
+}
+function abrir() { if (fase !== "cerrados") return; fase = "abiertos"; pintar(); publicar(); }
+function mostrar() { if (fase !== "abiertos") return; fase = "visto"; pintar(); publicar(); Kit.bien("The " + COSAS[cartas[falta]].en + "!"); decir("The " + COSAS[cartas[falta]].en + "!"); }
+function nivel(m) { n = m; nuevas(); pintar(); publicar(); }
+function reiniciar() { mazo.reiniciar(); nuevas(); pintar(); publicar(); }
+$("#tablero").addEventListener("click", e => { const b = e.target.closest("button.k-opcion"); if (b) decir(COSAS[cartas[+b.dataset.i]].en); });
+$("#nivel").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) nivel(+b.dataset.n); });
+$("#cerrar").addEventListener("click", cerrar);
+$("#abrir").addEventListener("click", abrir);
+$("#mostrar").addEventListener("click", mostrar);
+$("#reiniciar").addEventListener("click", reiniciar);
+const avanzar = () => { if (fase === "cerrados") abrir(); else if (fase === "abiertos") mostrar(); else cerrar(); };
+Kit.teclas({ "ArrowRight": avanzar, " ": () => { if (fase === "cerrados") abrir(); else if (fase === "abiertos") mostrar(); else cerrar(); },
+  "4": () => nivel(4), "6": () => nivel(6), "8": () => nivel(8), "r": reiniciar });
+nuevas(); pintar(); publicar();
+Kit.profe.escuchar(e => { if (!e.cartas) return; n = e.n; cartas = e.cartas; falta = e.falta; fase = e.fase; pintar(); });
+</script>
+</body></html>
